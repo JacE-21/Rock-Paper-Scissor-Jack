@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors: Human vs Monster</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23222" /><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23333" stroke-width="2" /><circle cx="50" cy="50" r="40" stroke="%23333" stroke-width="2" fill="none" /></svg>');
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #eee;
+        }
+        
+        .container {
+            background-color: rgba(20, 20, 30, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            width: 90%;
+            max-width: 700px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid #444;
+        }
+        
+        h1 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 2.8rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: pulse 2s infinite;
+            letter-spacing: 2px;
+        }
+        
+        .characters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .character {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 30%;
+        }
+        
+        .character-img {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        .character-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: linear-gradient(145deg, #333, #222);
+            padding: 5px 15px;
+            border-radius: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .health-bars {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 20px;
+        }
+        
+        .health-bar {
+            width: 45%;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+            border: 1px solid #444;
+        }
+        
+        .health-label {
+            padding: 5px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .health-fill {
+            height: 20px;
+            transition: width 0.5s;
+        }
+        
+        #human-health-fill {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            width: 100%;
+        }
+        
+        #monster-health-fill {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            width: 100%;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .player {
+            background: linear-gradient(145deg, #2c3e50, #1a2530);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            width: 45%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            animation: slideInLeft 0.5s;
+            border: 1px solid #34495e;
+        }
+        
+        .monster {
+            background: linear-gradient(145deg, #4a1c1c, #2f0f0f);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            width: 45%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            animation: slideInRight 0.5s;
+            border: 1px solid #5d2b2b;
+        }
+        
+        .score {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #ffcc00;
+        }
+        
+        .choices {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        
+        .choice {
+            background-color: #2c2c3a;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid #444;
+        }
+        
+        .choice.shake {
+            animation: shake 0.5s;
+        }
+        
+        .choice.win {
+            animation: winPulse 0.5s;
+            box-shadow: 0 0 20px #27ae60;
+        }
+        
+        .choice.lose {
+            animation: losePulse 0.5s;
+            box-shadow: 0 0 20px #e74c3c;
+        }
+        
+        .choice.critical {
+            animation: criticalPulse 0.5s;
+            box-shadow: 0 0 25px #ff9900;
+        }
+        
+        #human-choice {
+            background: linear-gradient(145deg, #2c3e50, #1a2530);
+            color: white;
+        }
+        
+        #monster-choice {
+            background: linear-gradient(145deg, #4a1c1c, #2f0f0f);
+            color: white;
+        }
+        
+        .vs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffcc00;
+            animation: bounce 2s infinite;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 15px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        #rock {
+            background: linear-gradient(145deg, #555, #333);
+            color: white;
+            border: 1px solid #666;
+        }
+        
+        #paper {
+            background: linear-gradient(145deg, #f1c40f, #f39c12);
+            color: white;
+            border: 1px solid #f39c12;
+        }
+        
+        #scissors {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+            border: 1px solid #27ae60;
+        }
+        
+        #reset {
+            background: linear-gradient(145deg, #9b59b6, #8e44ad);
+            color: white;
+            margin-top: 10px;
+            border: 1px solid #8e44ad;
+        }
+        
+        .result {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 50px;
+            color: #ffcc00;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s;
+        }
+        
+        .monster-talk {
+            background-color: #333;
+            padding: 15px;
+            border-radius: 15px;
+            font-style: italic;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: typewriter 0.5s steps(40);
+            border: 1px solid #555;
+            color: #ffcc00;
+        }
+        
+        .monster-talk:before {
+            content: "“";
+            font-size: 2rem;
+            margin-right: 5px;
+            color: #ff9900;
+        }
+        
+        .monster-talk:after {
+            content: "”";
+            font-size: 2rem;
+            margin-left: 5px;
+            color: #ff9900;
+        }
+        
+        .history {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #222;
+            border-radius: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid #444;
+        }
+        
+        .history h3 {
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-align: center;
+        }
+        
+        .history p {
+            padding: 5px;
+            border-bottom: 1px dashed #444;
+            color: #ddd;
+            animation: slideInUp 0.3s;
+        }
+        
+        .damage-values {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #aaa;
+            gap: 10px;
+        }
+        
+        .damage-value {
+            background: #2a2a2a;
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 1px solid #444;
+        }
+        
+        .critical-info {
+            margin: 10px 0;
+            padding: 8px;
+            background: linear-gradient(145deg, #ff9900, #ff5500);
+            color: #222;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: fadeIn 0.5s;
+            border: 1px solid #ff5500;
+        }
+        
+        .damage-popup {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: popup 1s;
+            opacity: 0;
+            z-index: 10;
+            text-shadow: 0 0 5px #000;
+        }
+        
+        .arena {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%),
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 1px, transparent 1px, transparent 4px);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes winPulse {
+            0% { box-shadow: 0 0 0 #27ae60; }
+            50% { box-shadow: 0 0 20px #27ae60; }
+            100% { box-shadow: 0 0 0 #27ae60; }
+        }
+        
+        @keyframes losePulse {
+            0% { box-shadow: 0 0 0 #e74c3c; }
+            50% { box-shadow: 0 0 20px #e74c3c; }
+            100% { box-shadow: 0 0 0 #e74c3c; }
+        }
+        
+        @keyframes criticalPulse {
+            0% { box-shadow: 0 0 0 #ff9900; transform: scale(1); }
+            25% { box-shadow: 0 0 25px #ff9900; transform: scale(1.2); }
+            50% { box-shadow: 0 0 15px #ff9900; transform: scale(1.1); }
+            75% { box-shadow: 0 0 25px #ff9900; transform: scale(1.2); }
+            100% { box-shadow: 0 0 0 #ff9900; transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes popup {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        
+        @keyframes healthShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes flash {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+        
+        @media (max-width: 600px) {
+            .choices {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .buttons {
+                flex-wrap: wrap;
+            }
+            
+            button {
+                flex: 1 0 30%;
+            }
+            
+            .damage-values {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .character-img {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="arena"></div>
+    <div class="container">
+        <h1>Rock Paper Scissors</h1>
+        
+        <div class="characters">
+            <div class="character">
+                <div class="character-img">🧔</div>
+                <div class="character-name">Human</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="character">
+                <div class="character-img">👹</div>
+                <div class="character-name">Monster</div>
+            </div>
+        </div>
+        
+        <div class="health-bars">
+            <div class="health-bar">
+                <div class="health-label">Human Health</div>
+                <div class="health-fill" id="human-health-fill"></div>
+            </div>
+            <div class="health-bar">
+                <div class="health-label">Monster Health</div>
+                <div class="health-fill" id="monster-health-fill"></div>
+            </div>
+        </div>
+        
+        <div class="score-board">
+            <div class="player">
+                <h2>Human</h2>
+                <div class="score" id="human-score">0</div>
+            </div>
+            <div class="monster">
+                <h2>Monster</h2>
+                <div class="score" id="monster-score">0</div>
+            </div>
+        </div>
+        
+        <div class="choices">
+            <div class="choice" id="human-choice">?</div>
+            <div class="vs">BATTLE</div>
+            <div class="choice" id="monster-choice">?</div>
+        </div>
+        
+        <div class="buttons">
+            <button id="rock">✊ Rock</button>
+            <button id="paper">✋ Paper</button>
+            <button id="scissors">✌️ Scissors</button>
+        </div>
+        
+        <button id="reset">Reset Game</button>
+        
+        <div class="result" id="result">Choose your weapon!</div>
+        
+        <div id="critical-info"></div>
+        
+        <div class="monster-talk" id="monster-talk">I'm ready to crush you, human!</div>
+        
+        <div class="damage-values">
+            <div class="damage-value">Win: -25 HP</div>
+            <div class="damage-value">Critical: -35 HP</div>
+            <div class="damage-value">Tie: -15 HP</div>
+            <div class="damage-value">Critical Chance: 20%</div>
+        </div>
+        
+        <div class="history">
+            <h3>Battle History</h3>
+            <div id="history-log"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let humanScore = 0;
+        let monsterScore = 0;
+        let humanHealth = 100;
+        let monsterHealth = 100;
+        let gameOver = false;
+        const humanScoreElement = document.getElementById('human-score');
+        const monsterScoreElement = document.getElementById('monster-score');
+        const humanHealthElement = document.getElementById('human-health-fill');
+        const monsterHealthElement = document.getElementById('monster-health-fill');
+        const humanChoiceElement = document.getElementById('human-choice');
+        const monsterChoiceElement = document.getElementById('monster-choice');
+        const resultElement = document.getElementById('result');
+        const monsterTalkElement = document.getElementById('monster-talk');
+        const historyLogElement = document.getElementById('history-log');
+        const resetButton = document.getElementById('reset');
+        const criticalInfoElement = document.getElementById('critical-info');
+        
+        // Damage values (adjusted as requested)
+        const WIN_DAMAGE = 25;
+        const CRITICAL_DAMAGE = 35;
+        const TIE_DAMAGE = 15;
+        const CRITICAL_CHANCE = 0.2; // 20% chance (reduced from 50%)
+        
+        // Monster phrases
+        const monsterPhrases = {
+            win: [
+                "Rawr! I dominate you, human!",
+                "Victory tastes delicious!",
+                "You're no match for my skills!",
+                "Another win for the monster kingdom!",
+                "Humans are so predictable!"
+            ],
+            lose: [
+                "Nooo! How did you beat me?",
+                "This can't be happening!",
+                "You got lucky this time!",
+                "I'll get you next round!",
+                "My monster pride is hurt!"
+            ],
+            draw: [
+                "We're equally powerful!",
+                "A draw? How boring!",
+                "Let's break this tie!",
+                "Our powers are matched!",
+                "I demand a rematch!"
+            ],
+            damage: [
+                "Ouch! That hurt both of us!",
+                "Our clash is damaging us both!",
+                "We're too evenly matched!",
+                "This tie is painful for both!",
+                "We're weakening each other!"
+            ],
+            reset: [
+                "Let's go again, human!",
+                "Another round? You're brave!",
+                "I'm ready for more!",
+                "The battle continues!",
+                "You can't keep me down!"
+            ],
+            critical: [
+                "CRITICAL HIT!",
+                "That was devastating!",
+                "The damage is massive!",
+                "That blow was crushing!",
+                "A powerful strike!"
+            ],
+            criticalHuman: [
+                "Your critical hit hurts!",
+                "How did you land a critical?",
+                "Lucky critical strike!",
+                "That critical was unfair!",
+                "Your critical hit was too strong!"
+            ]
+        };
+        
+        // Emoji mapping
+        const choiceEmojis = {
+            rock: "✊",
+            paper: "✋",
+            scissors: "✌️"
+        };
+        
+        // Add event listeners to buttons
+        document.getElementById('rock').addEventListener('click', () => playRound('rock'));
+        document.getElementById('paper').addEventListener('click', () => playRound('paper'));
+        document.getElementById('scissors').addEventListener('click', () => playRound('scissors'));
+        resetButton.addEventListener('click', resetGame);
+        
+        // Check for critical hit (20% chance)
+        function checkCritical() {
+            return Math.random() < CRITICAL_CHANCE;
+        }
+        
+        // Update health bars
+        function updateHealthBars() {
+            humanHealthElement.style.width = `${humanHealth}%`;
+            monsterHealthElement.style.width = `${monsterHealth}%`;
+            
+            // Change color based on health level
+            if (humanHealth < 20) {
+                humanHealthElement.style.background = 'linear-gradient(to right, #e74c3c, #c0392b)';
+            } else if (humanHealth < 50) {
+                humanHealthElement.style.background = 'linear-gradient(to right, #f39c12, #e67e22)';
+            } else {
+                humanHealthElement.style.background = 'linear-gradient(to right, #2ecc71, #27ae60)';
+            }
+            
+            if (monsterHealth < 20) {
+                monsterHealthElement.style.background = 'linear-gradient(to right, #2ecc71, #27ae60)';
+            } else if (monsterHealth < 50) {
+                monsterHealthElement.style.background = 'linear-gradient(to right, #f39c12, #e67e22)';
+            } else {
+                monsterHealthElement.style.background = 'linear-gradient(to right, #e74c3c, #c0392b)';
+            }
+        }
+        
+        // Create damage popup animation
+        function createDamagePopup(element, damage, isCritical = false) {
+            const popup = document.createElement('div');
+            popup.className = 'damage-popup';
+            popup.textContent = isCritical ? `CRIT! -${damage}` : `-${damage}`;
+            popup.style.color = isCritical ? '#ff5500' : '#c0392b';
+            popup.style.fontSize = isCritical ? '1.8rem' : '1.5rem';
+            popup.style.fontWeight = isCritical ? 'bold' : 'normal';
+            
+            const rect = element.getBoundingClientRect();
+            popup.style.left = `${rect.left + rect.width/2 - 30}px`;
+            popup.style.top = `${rect.top - 20}px`;
+            
+            document.body.appendChild(popup);
+            
+            // Remove after animation completes
+            setTimeout(() => {
+                document.body.removeChild(popup);
+            }, 1000);
+        }
+        
+        // Shake health bar
+        function shakeHealthBar(healthBar) {
+            healthBar.style.animation = 'healthShake 0.5s';
+            setTimeout(() => {
+                healthBar.style.animation = '';
+            }, 500);
+        }
+        
+        // Show critical hit info
+        function showCriticalInfo(text, isHuman) {
+            criticalInfoElement.textContent = text;
+            criticalInfoElement.className = 'critical-info';
+            criticalInfoElement.style.background = isHuman ? 
+                'linear-gradient(145deg, #3498db, #2980b9)' : 
+                'linear-gradient(145deg, #e74c3c, #c0392b)';
+            
+            // Flash animation
+            criticalInfoElement.style.animation = 'flash 0.5s 2';
+            
+            // Clear after 2 seconds
+            setTimeout(() => {
+                criticalInfoElement.textContent = '';
+                criticalInfoElement.className = '';
+            }, 2000);
+        }
+        
+        // Check if game is over
+        function checkGameOver() {
+            if (humanHealth <= 0 && monsterHealth <= 0) {
+                resultElement.textContent = "It's a draw! Both fighters are exhausted!";
+                gameOver = true;
+                disableButtons();
+                return true;
+            } else if (humanHealth <= 0) {
+                resultElement.textContent = "Game Over! Monster wins!";
+                gameOver = true;
+                disableButtons();
+                return true;
+            } else if (monsterHealth <= 0) {
+                resultElement.textContent = "Victory! Human wins!";
+                gameOver = true;
+                disableButtons();
+                return true;
+            }
+            return false;
+        }
+        
+        // Disable buttons when game is over
+        function disableButtons() {
+            document.getElementById('rock').disabled = true;
+            document.getElementById('paper').disabled = true;
+            document.getElementById('scissors').disabled = true;
+            
+            // Style disabled buttons
+            const buttons = document.querySelectorAll('button:not(#reset)');
+            buttons.forEach(button => {
+                button.style.opacity = '0.6';
+                button.style.cursor = 'not-allowed';
+            });
+        }
+        
+        // Enable buttons when game is reset
+        function enableButtons() {
+            document.getElementById('rock').disabled = false;
+            document.getElementById('paper').disabled = false;
+            document.getElementById('scissors').disabled = false;
+            
+            // Style enabled buttons
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.style.opacity = '1';
+                button.style.cursor = 'pointer';
+            });
+        }
+        
+        // Reset the game
+        function resetGame() {
+            humanScore = 0;
+            monsterScore = 0;
+            humanHealth = 100;
+            monsterHealth = 100;
+            gameOver = false;
+            
+            // Update displays
+            humanScoreElement.textContent = humanScore;
+            monsterScoreElement.textContent = monsterScore;
+            humanChoiceElement.textContent = '?';
+            monsterChoiceElement.textContent = '?';
+            resultElement.textContent = 'Choose your weapon!';
+            resultElement.style.color = '#ffcc00';
+            criticalInfoElement.textContent = '';
+            criticalInfoElement.className = '';
+            
+            // Clear history
+            historyLogElement.innerHTML = '';
+            
+            // Enable buttons
+            enableButtons();
+            
+            // Update health bars
+            updateHealthBars();
+            
+            // Monster reaction to reset
+            const randomPhrase = monsterPhrases.reset[Math.floor(Math.random() * monsterPhrases.reset.length)];
+            monsterTalkElement.textContent = randomPhrase;
+        }
+        
+        // Main game function
+        function playRound(humanChoice) {
+            if (gameOver) return;
+            
+            // Add shake animation to choices
+            humanChoiceElement.classList.add('shake');
+            monsterChoiceElement.classList.add('shake');
+            
+            // Generate random choice for monster
+            const choices = ['rock', 'paper', 'scissors'];
+            const monsterChoice = choices[Math.floor(Math.random() * choices.length)];
+            
+            // Update choice displays after animation
+            setTimeout(() => {
+                humanChoiceElement.textContent = choiceEmojis[humanChoice];
+                monsterChoiceElement.textContent = choiceEmojis[monsterChoice];
+                
+                humanChoiceElement.classList.remove('shake');
+                monsterChoiceElement.classList.remove('shake');
+                
+                // Determine winner
+                let result = '';
+                let damageText = '';
+                let isHumanCritical = false;
+                let isMonsterCritical = false;
+                let damage = 0;
+                
+                if (humanChoice === monsterChoice) {
+                    result = 'draw';
+                    // No critical hits on ties (as requested)
+                    
+                    // Apply damage
+                    humanHealth -= TIE_DAMAGE;
+                    monsterHealth -= TIE_DAMAGE;
+                    
+                    // Make sure health doesn't go below 0
+                    humanHealth = Math.max(0, humanHealth);
+                    monsterHealth = Math.max(0, monsterHealth);
+                    
+                    updateHealthBars();
+                    
+                    // Create damage popups
+                    createDamagePopup(humanHealthElement, TIE_DAMAGE);
+                    createDamagePopup(monsterHealthElement, TIE_DAMAGE);
+                    
+                    // Shake health bars
+                    shakeHealthBar(humanHealthElement.parentElement);
+                    shakeHealthBar(monsterHealthElement.parentElement);
+                    
+                    // Use damage phrase for ties
+                    const randomPhrase = monsterPhrases.damage[Math.floor(Math.random() * monsterPhrases.damage.length)];
+                    monsterTalkElement.textContent = randomPhrase;
+                    
+                    damageText = `Both lose ${TIE_DAMAGE} HP!`;
+                } else if (
+                    (humanChoice === 'rock' && monsterChoice === 'scissors') ||
+                    (humanChoice === 'paper' && monsterChoice === 'rock') ||
+                    (humanChoice === 'scissors' && monsterChoice === 'paper')
+                ) {
+                    result = 'human';
+                    humanScore++;
+                    
+                    // Check for critical hit (20% chance)
+                    isHumanCritical = checkCritical();
+                    damage = isHumanCritical ? CRITICAL_DAMAGE : WIN_DAMAGE;
+                    
+                    monsterHealth -= damage;
+                    monsterHealth = Math.max(0, monsterHealth);
+                    updateHealthBars();
+                    
+                    // Create damage popup
+                    createDamagePopup(monsterHealthElement, damage, isHumanCritical);
+                    
+                    // Show critical info if applicable
+                    if (isHumanCritical) {
+                        showCriticalInfo("Human landed a critical hit!", true);
+                    }
+                    
+                    // Shake health bar
+                    shakeHealthBar(monsterHealthElement.parentElement);
+                    
+                    // Add win animation to human choice
+                    humanChoiceElement.classList.add('win');
+                    if (isHumanCritical) {
+                        humanChoiceElement.classList.add('critical');
+                    }
+                    setTimeout(() => {
+                        humanChoiceElement.classList.remove('win');
+                        humanChoiceElement.classList.remove('critical');
+                    }, 1000);
+                    
+                    damageText = `Monster loses ${damage} HP!${isHumanCritical ? " CRITICAL HIT!" : ""}`;
+                } else {
+                    result = 'monster';
+                    monsterScore++;
+                    
+                    // Check for critical hit (20% chance)
+                    isMonsterCritical = checkCritical();
+                    damage = isMonsterCritical ? CRITICAL_DAMAGE : WIN_DAMAGE;
+                    
+                    humanHealth -= damage;
+                    humanHealth = Math.max(0, humanHealth);
+                    updateHealthBars();
+                    
+                    // Create damage popup
+                    createDamagePopup(humanHealthElement, damage, isMonsterCritical);
+                    
+                    // Show critical info if applicable
+                    if (isMonsterCritical) {
+                        showCriticalInfo("Monster landed a critical hit!", false);
+                    }
+                    
+                    // Shake health bar
+                    shakeHealthBar(humanHealthElement.parentElement);
+                    
+                    // Add win animation to monster choice
+                    monsterChoiceElement.classList.add('win');
+                    if (isMonsterCritical) {
+                        monsterChoiceElement.classList.add('critical');
+                    }
+                    setTimeout(() => {
+                        monsterChoiceElement.classList.remove('win');
+                        monsterChoiceElement.classList.remove('critical');
+                    }, 1000);
+                    
+                    damageText = `Human loses ${damage} HP!${isMonsterCritical ? " CRITICAL HIT!" : ""}`;
+                }
+                
+                // Update scores
+                humanScoreElement.textContent = humanScore;
+                monsterScoreElement.textContent = monsterScore;
+                
+                // Display result
+                if (result === 'human') {
+                    resultElement.textContent = `You win this round! ${damageText}`;
+                    resultElement.style.color = '#27ae60';
+                    
+                    // Make monster talk
+                    const randomPhrase = isHumanCritical ? 
+                        monsterPhrases.criticalHuman[Math.floor(Math.random() * monsterPhrases.criticalHuman.length)] :
+                        monsterPhrases.lose[Math.floor(Math.random() * monsterPhrases.lose.length)];
+                    monsterTalkElement.textContent = randomPhrase;
+                } else if (result === 'monster') {
+                    resultElement.textContent = `Monster wins this round! ${damageText}`;
+                    resultElement.style.color = '#e74c3c';
+                    
+                    // Make monster talk
+                    const randomPhrase = isMonsterCritical ? 
+                        monsterPhrases.critical[Math.floor(Math.random() * monsterPhrases.critical.length)] :
+                        monsterPhrases.win[Math.floor(Math.random() * monsterPhrases.win.length)];
+                    monsterTalkElement.textContent = randomPhrase;
+                } else {
+                    resultElement.textContent = `It's a draw! ${damageText}`;
+                    resultElement.style.color = '#f39c12';
+                }
+                
+                // Add to history
+                const historyEntry = document.createElement('p');
+                let outcomeText;
+                
+                if (result === 'human') {
+                    outcomeText = `Human won${isHumanCritical ? ' (CRITICAL)' : ''}`;
+                } else if (result === 'monster') {
+                    outcomeText = `Monster won${isMonsterCritical ? ' (CRITICAL)' : ''}`;
+                } else {
+                    outcomeText = 'Draw';
+                }
+                
+                historyEntry.textContent = `Round ${humanScore + monsterScore + 1}: ${outcomeText} (Human: ${humanChoice}, Monster: ${monsterChoice})`;
+                historyLogElement.prepend(historyEntry);
+                
+                // Check if game is over
+                checkGameOver();
+            }, 500); // Wait for shake animation to complete
+        }
+        
+        // Initialize health bars
+        updateHealthBars();
+    </script>
+</body>
+</html>
